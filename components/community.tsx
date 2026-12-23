@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { GripHorizontal, Pause, Play, UsersRound } from "lucide-react"
 import { official } from "@/lib/opportunities"
 import { WarpCarousel, WARP_CAROUSEL_CARDS, type WarpCard } from "@/components/ui/warp-carousel"
@@ -18,6 +18,18 @@ const captions = ["6,000+ members", "45+ campuses", "100% free to join", "13 com
 export function Community({join, partner = false}: {join: () => void, partner?: boolean}) {
   const [play, setPlay] = useState(false)
   const [front, setFront] = useState(0)
+  const stage = useRef<HTMLDivElement>(null)
+  const [ready,setReady] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setReady(true)
+        observer.disconnect()
+      }
+    }, { rootMargin:"100px" })
+    observer.observe(stage.current!)
+    return () => observer.disconnect()
+  }, [])
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
     const change = () => setPlay(!media.matches)
@@ -35,9 +47,9 @@ export function Community({join, partner = false}: {join: () => void, partner?: 
         <div className="actions"><Link href="/community/" className="btn primary">Explore community</Link><button className="btn plain" onClick={join}>{partner ? "Plan a partnership" : "Join for free"}</button></div>
         <a className="source-note" href={official.site} target="_blank" rel="noreferrer">Figures from InteractUp.in · December 2026</a>
       </div>
-      <div className="carousel-shell">
-        <WarpCarousel cards={stats} onIndexChange={setFront} autoplay={play} interval={6} step={1} font='"Inter", sans-serif'
-          ariaLabel="InteractUp in numbers" background="#f4f6fc" className="warp"/>
+      <div className="carousel-shell" ref={stage}>
+        {ready && <WarpCarousel cards={stats} onIndexChange={setFront} autoplay={play} interval={6} step={1} font='"Inter", sans-serif'
+          ariaLabel="InteractUp in numbers" background="#f4f6fc" className="warp"/>}
         <div className="carousel-bar">
           <strong aria-hidden="true">{captions[front]}</strong>
           <span><GripHorizontal size={18}/>Drag to explore</span>

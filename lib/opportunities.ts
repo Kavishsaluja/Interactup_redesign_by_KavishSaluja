@@ -151,7 +151,7 @@ export const opportunities: Opportunity[] = [
     summary: "Prepare a founder pitch and explore startup showcases.",
     detail: "Bring an early-stage company to the founder community. Learn about pitch events, funding expos and business summits.",
     steps: ["Name the people who face the problem.", "Show what you have tested so far.", "Describe the support you need next."],
-    action: "Prepare a pitch", destination: "founders",
+    action: "Submit a pitch deck", destination: "pitch",
   },
   {
     id: "circle", title: "Connect Circle", category: "Community", icon: MessagesSquare,

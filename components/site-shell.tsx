@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Bookmark, ChevronDown, ChevronsUp, CodeXml, Compass, GraduationCap, Handshake, Layers3, MapPinned, Menu, Mic, Orbit, Palette, Rocket, UsersRound, X } from "lucide-react"
+import { Bookmark, ChevronDown, ChevronsUp, CodeXml, Compass, Handshake, Layers3, MapPinned, Menu, Mic, Rocket, UsersRound, X } from "lucide-react"
 import { official, opportunities } from "@/lib/opportunities"
 import { PixelSignature } from "./pixel-signature"
 import { usePhotoDepth } from "@/components/use-photo-depth"
@@ -18,8 +18,6 @@ const main = [
 ]
 const explore = [
   { name: "All opportunities", icon: Compass, href: "/explore/" },
-  { name: "Community cards", icon: Palette, href: "/community/#patterns" },
-  { name: "Photo spiral", icon: Orbit, href: "/#gallery" },
   { name: "National Hackathon", icon: CodeXml, href: "/hackathon/" },
   { name: "Startup Launchpad", icon: Rocket, href: "/founders/" },
   { name: "Delhi immersion", icon: MapPinned, href: "/immersion/" },
@@ -106,7 +104,6 @@ export function SiteShell({children}: {children: ReactNode}) {
       <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
         onClick={() => setMenu(null)}>{withIcons && <Icon/>}{name}</Link>)
   }
-  const finder = <button onClick={() => open({kind:"path"})}><GraduationCap/>Find my path</button>
   return <Site.Provider value={{open, toggle, saved, storageWarning}}>
     <a href="#main" className="skip">Skip to content</a>
     <header className="site-header" ref={header}>
@@ -116,7 +113,7 @@ export function SiteShell({children}: {children: ReactNode}) {
           <div className="nav-group">
             <button ref={trigger} className={explore.some(page => page.href === pathname) ? "current" : ""}
               onClick={() => setMenu(menu === "explore" ? null : "explore")} aria-expanded={menu === "explore"}>Explore <ChevronDown size={16}/></button>
-            {menu === "explore" && <div className="dropdown">{links(explore)}{finder}</div>}
+            {menu === "explore" && <div className="dropdown">{links(explore)}</div>}
           </div>
           {links(main,false)}
         </nav>
@@ -130,7 +127,7 @@ export function SiteShell({children}: {children: ReactNode}) {
           </button>
         </div>
         {menu === "mobile" && <nav className="dropdown mobile-nav" aria-label="Mobile">
-          {links([explore[0], ...main, ...explore.slice(1)])}{finder}
+          {links([explore[0], ...main, ...explore.slice(1)])}
         </nav>}
       </div>
     </header>
@@ -138,7 +135,7 @@ export function SiteShell({children}: {children: ReactNode}) {
     <footer className="container-iu site-footer">
       <div className="foot-brand"><Brand/><p>Independent redesign for the InteractUp National Hackathon.</p><p>Content checked on <time dateTime="2026-12-22">22 December 2026</time>.</p></div>
       <nav aria-label="Explore"><strong>Explore</strong>{links(explore,false)}</nav>
-      <nav aria-label="Get involved"><strong>Get involved</strong>{links(main,false)}<Link href="/#news">News archive</Link></nav>
+      <nav aria-label="Get involved"><strong>Get involved</strong>{links(main,false)}</nav>
       <nav aria-label="Official channels"><strong>Official channels</strong>
         <a href={official.site} target="_blank" rel="noreferrer">InteractUp.in</a>
         <a href={official.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>

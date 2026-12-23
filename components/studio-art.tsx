@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react"
-
 export function StudioArt({name}: {name: "compass" | "rocket" | "cap" | "chat" | "mic" | "folder" | "links" | "case"}) {
   return <div aria-hidden className={"studio-art art-"+name}><i/></div>
 }
@@ -12,7 +10,7 @@ export function Contours({variant=0}: {variant?: number}) {
       const dy = 80*Math.sin(variant*2)
       return <path key={i} d={`M-20 ${180+t*210} C 220 ${-170+t*230+dy}, 346 ${550-t*150}, 530 ${150+t*130} S 795 ${120-120*t+dy}, 830 ${180-t*140}`}
         stroke="currentColor" vectorEffect="non-scaling-stroke" strokeWidth={i%7 === 0 ? 1.5 : .85}
-        style={{"--delay":(-i*.11)+"s"} as CSSProperties}/>
+        />
     })}
   </svg>
 }

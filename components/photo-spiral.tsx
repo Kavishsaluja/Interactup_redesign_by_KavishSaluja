@@ -139,7 +139,6 @@ export function PhotoSpiral() {
   useEffect(() => {
     const host = section.current!
     const track = reel.current!
-    const trails = track.querySelector<SVGSVGElement>(".spiral-light")!
     const planes = Array.from(track.querySelectorAll<HTMLElement>(".spiral-photo"))
     let bounds = trackBounds(host)
     let visible = false
@@ -147,7 +146,10 @@ export function PhotoSpiral() {
     let previousTime = 0
     let progress = current.current
 
+    let lastPosition = NaN
     function render(position: number) {
+      if (position === lastPosition) return
+      lastPosition = position
       const index = Math.round(position)
       if (index !== current.current) {
         current.current = index
@@ -156,7 +158,7 @@ export function PhotoSpiral() {
       planes.forEach((plane, i) => {
         const offset = i - lead.length - position
         if (Math.abs(offset) > 6.2) {
-          plane.style.visibility = "hidden"
+          if (plane.style.visibility !== "hidden") plane.style.visibility = "hidden"
           return
         }
         const { transform, opacity, zIndex, ...light } = pose(offset)
@@ -169,7 +171,6 @@ export function PhotoSpiral() {
         style.setProperty("--pan", light["--pan"])
         style.setProperty("--shine", light["--shine"])
       })
-      trails.style.setProperty("--phase", (position * -75).toFixed(1))
     }
 
     function tick(time: number) {

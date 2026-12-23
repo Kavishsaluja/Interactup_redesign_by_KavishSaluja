@@ -660,6 +660,8 @@ vec4 shadeCard(vec4 pose, vec2 ps, float fx, float fy, out float depth){
   float cov = clamp(0.5 - d / fp, 0.0, 1.0);
   if (cov <= 0.0) return vec4(0.0);
   vec2 uv = vec2(s / CW + 0.5, 0.5 - y / CH);
+  // Typeset both faces of the ring so the side cards remain readable.
+  if (B * c - A * sn < 0.0) uv.x = 1.0 - uv.x;
   vec4 tex = textureGrad(uTex, vec3(uv, pose.w), vec2(fs / CW, 0.0), vec2(0.0, fyc / CH));
   depth = t;
   return vec4(tex.rgb, 1.0) * cov;
@@ -914,7 +916,12 @@ function drawFallback(
       ctx.setTransform(a, b, c, d, ox, oy);
       const x0 = Math.max(0, sx0 - 1);
       const x1 = Math.min(cv.width, sx0 + sw + 1);
-      ctx.drawImage(cv, x0, 0, x1 - x0, cv.height, x0, 0, x1 - x0, cv.height);
+      if (a < 0) {
+        ctx.translate(cv.width, 0);
+        ctx.scale(-1, 1);
+      }
+      const sourceX = a < 0 ? cv.width - x1 : x0;
+      ctx.drawImage(cv, sourceX, 0, x1 - x0, cv.height, sourceX, 0, x1 - x0, cv.height);
       ctx.restore();
     }
   }
@@ -1062,6 +1069,7 @@ export function WarpCarousel({
     let cardCanvases: HTMLCanvasElement[] = [];
     let texW = 0;
     let raf = 0;
+    let wake = 0;
     let disposed = false;
     const bg = parseColor(background, [240, 240, 240]);
     const glowOverride = glow ? parseColor(glow) : null;
@@ -1084,7 +1092,7 @@ export function WarpCarousel({
     let unit = 1;
     const resize = () => {
       const r = wrap.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = Math.max(2, Math.round(r.width * dpr));
       H = Math.max(2, Math.round(r.height * dpr));
       if (canvas.width !== W) canvas.width = W;
@@ -1202,10 +1210,16 @@ export function WarpCarousel({
         request(lastIndex.current + p.stepN);
       }
       draw(now);
-      const busy = p.seconds === undefined && (L.mode !== "rest" || p.autoplay);
-      if (busy) raf = requestAnimationFrame(loop);
+      if (p.seconds !== undefined) return;
+      if (L.mode !== "rest" && L.mode !== "drag") {
+        raf = requestAnimationFrame(loop);
+      } else if (L.mode === "rest" && p.autoplay) {
+        // A stationary ring needs no frames until its next scheduled turn.
+        wake = window.setTimeout(kick, Math.max(0, (L.nextAuto - now) * 1000));
+      }
     };
     const kick = () => {
+      window.clearTimeout(wake);
       if (!raf && !disposed && L.visible) raf = requestAnimationFrame(loop);
     };
     handles.current = { kick, draw: () => draw(performance.now() / 1000) };
@@ -1234,7 +1248,10 @@ export function WarpCarousel({
     const setVisible = (vis: boolean) => {
       const now = performance.now() / 1000;
       if (vis === L.visible) return;
-      if (!vis) L.hiddenAt = now;
+      if (!vis) {
+        window.clearTimeout(wake);
+        L.hiddenAt = now;
+      }
       else {
         const dt = now - L.hiddenAt;
         L.t0 += dt;
@@ -1284,6 +1301,7 @@ export function WarpCarousel({
     return () => {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
+      window.clearTimeout(wake);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
@@ -1329,7 +1347,7 @@ export function WarpCarousel({
     L.P = P;
     L.lastT = now;
     if (Math.abs(e.clientX - L.downX) > 5) L.moved = true;
-    handles.current.draw();
+    handles.current.kick();
   };
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const L = live.current;
@@ -1338,6 +1356,7 @@ export function WarpCarousel({
     L.nextAuto = now + gap;
     if (!L.moved) {
       L.mode = "rest";
+      handles.current.kick();
       const r = wrapRef.current!.getBoundingClientRect();
       const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
       if (u > 168) request(lastIndex.current + 1);

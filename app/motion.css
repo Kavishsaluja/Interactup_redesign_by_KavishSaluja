@@ -109,9 +109,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 6px #4475ff);
+  /* Moving cards provide the parallax. Keep the SVG rails on a single static layer. */
+  transform: translateZ(0);
 }
-.spiral-light path + path { stroke-dashoffset: var(--phase,0); stroke-linecap: round }
+.spiral-light path + path { stroke-linecap: round }
 .spiral-photo {
   width: 35%;
   aspect-ratio: 1.47;
@@ -136,13 +137,23 @@
   inset: 0;
   content: "";
   border-radius: inherit;
-  background:
-    linear-gradient(112deg, #b7e2ff00 calc(var(--shine) - 48%), #f1fbff26 calc(var(--shine) - 35%), transparent calc(var(--shine) - 25%)),
-    rgb(5 17 62 / var(--dim));
+  background: #05113e;
+  opacity: var(--dim);
   box-shadow: inset 0 0 0 1px #c5ddff85, inset 0 1px 1px #e2f3ff88;
   transition: box-shadow .25s;
 }
-button.spiral-photo:hover::after { box-shadow: inset 0 0 0 2px white, inset 0 0 24px #e2f3ff33 }
+.spiral-photo::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  border-radius:inherit;
+  background:linear-gradient(112deg, transparent 5%, #f1fbff26 15%, transparent 25%);
+  transform:translate3d(calc(var(--shine) - 50%),0,0);
+}
+.spiral-photo { outline:1px solid #c5ddff85; outline-offset:-1px }
+button.spiral-photo:hover { outline:2px solid white; outline-offset:-2px }
 .spiral-still { display: none }
 @keyframes story-in {
   from { opacity: .55; transform: translateY(12px) }
